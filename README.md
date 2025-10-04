@@ -39,25 +39,99 @@ A comprehensive Reddit-like forums application with modern features including po
 - **Normalized tables** for optimal performance
 - **Foreign key relationships** for data integrity
 
-## Installation
+## Installation & Setup
 
-1. Clone the repository
-2. Install dependencies:
+### Prerequisites
+- **Node.js** (v16 or higher) - [Download here](https://nodejs.org/)
+- **Git** - [Download here](https://git-scm.com/)
+
+### Step-by-Step Setup
+
+1. **Clone the repository**
    ```bash
-   npm run setup
+   git clone <your-github-repo-url>
+   cd forums-app
    ```
 
-3. Start the backend server:
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Quick Start (Recommended)**
+   
+   **For Windows:**
+   ```bash
+   .\start.bat
+   ```
+   
+   **For macOS/Linux:**
+   ```bash
+   ./start.sh
+   ```
+   
+   **Or using PowerShell:**
+   ```powershell
+   .\start.ps1
+   ```
+
+4. **Manual Start (Alternative)**
+   
+   **Terminal 1 - Backend Server:**
    ```bash
    npm run dev
    ```
-
-4. Start the frontend (in a new terminal):
+   
+   **Terminal 2 - Frontend Server:**
    ```bash
-   npm run client
+   npx http-server client -p 3000 -c-1
    ```
 
-5. Open your browser to `http://localhost:3000`
+5. **Access the Application**
+   - Open your browser to: `http://localhost:3000`
+   - Backend API available at: `http://localhost:5000/api`
+
+### What Happens During Setup
+
+1. **Database Initialization**: SQLite database is automatically created with all tables
+2. **Sample Data**: Demo posts, users, and tags are inserted for testing
+3. **File Structure**: Upload directories are created automatically
+4. **Dependencies**: All required packages are installed
+
+### Default Test Accounts
+
+The application comes with pre-configured test accounts:
+
+| Username | Email | Password | Role |
+|----------|-------|----------|------|
+| john_doe | john@example.com | password123 | User |
+| jane_smith | jane@example.com | password123 | User |
+| tech_guru | guru@example.com | password123 | User |
+| test_user | test@example.com | 123456 | User |
+
+### Troubleshooting
+
+**Port Already in Use Error:**
+```bash
+# Kill existing Node processes
+taskkill /f /im node.exe  # Windows
+# or
+pkill node  # macOS/Linux
+```
+
+**Database Issues:**
+- Delete `server/database/forums.db` and restart the application
+- The database will be recreated automatically
+
+**Missing Dependencies:**
+```bash
+npm install
+```
+
+**Permission Issues (macOS/Linux):**
+```bash
+chmod +x start.sh
+```
 
 ## API Endpoints
 

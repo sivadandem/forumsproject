@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forums App - Reddit-like Discussion Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Header -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-comments"></i>
+                <span>Forums</span>
+            </div>
+            
+            <div class="nav-search">
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search posts...">
+                    <button id="searchBtn" class="search-btn">Search</button>
+                </div>
+            </div>
+            
+            <div class="nav-actions">
+                <button id="createPostBtn" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create Post
+                </button>
+                <div id="userMenu" class="user-menu" style="display: none;">
+                    <div class="user-avatar" id="userAvatar"></div>
+                    <span id="userName"></span>
+                    <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+                </div>
+                <div id="authButtons" class="auth-buttons">
+                    <button id="loginBtn" class="btn btn-secondary">Login</button>
+                    <button id="registerBtn" class="btn btn-primary">Register</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Navigation</h3>
+                <ul class="nav-links">
+                    <li><a href="#" id="homeLink" class="active"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="#" id="trendingLink"><i class="fas fa-fire"></i> Trending</a></li>
+                    <li><a href="#" id="recentLink"><i class="fas fa-clock"></i> Recent</a></li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Filters</h3>
+                <div class="filter-controls">
+                    <div class="filter-group">
+                        <label>Sort by:</label>
+                        <select id="sortSelect">
+                            <option value="created_at">Latest</option>
+                            <option value="upvotes">Most Upvoted</option>
+                            <option value="views">Most Viewed</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Tags:</label>
+                        <div id="tagFilters" class="tag-filters"></div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Date Range:</label>
+                        <input type="date" id="dateFrom" class="date-input">
+                        <input type="date" id="dateTo" class="date-input">
+                    </div>
+                    
+                    <button id="applyFiltersBtn" class="btn btn-primary">Apply Filters</button>
+                    <button id="clearFiltersBtn" class="btn btn-secondary">Clear</button>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Stats</h3>
+                <div id="statsContainer" class="stats-container">
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalPosts">0</span>
+                        <span class="stat-label">Posts</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalUsers">0</span>
+                        <span class="stat-label">Users</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalViews">0</span>
+                        <span class="stat-label">Views</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <!-- Posts Container -->
+            <div id="postsContainer" class="posts-container">
+                <div class="posts-header">
+                    <h2 id="postsTitle">Latest Posts</h2>
+                    <div class="posts-controls">
+                        <button id="refreshBtn" class="btn btn-secondary">
+                            <i class="fas fa-refresh"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="postsList" class="posts-list">
+                    <!-- Posts will be loaded here -->
+                </div>
+                
+                <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+                    <i class="fas fa-spinner fa-spin"></i> Loading...
+                </div>
+                
+                <div id="pagination" class="pagination">
+                    <!-- Pagination will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    
+    <!-- Create/Edit Post Modal -->
+    <div id="postModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="postModalTitle">Create New Post</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="postForm" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="postTitle">Title *</label>
+                        <input type="text" id="postTitle" name="title" required maxlength="255">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="postDescription">Description</label>
+                        <textarea id="postDescription" name="description" rows="3" maxlength="500"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="postType">Post Type</label>
+                        <select id="postType" name="postType">
+                            <option value="text">Text Post</option>
+                            <option value="image">Image Post</option>
+                            <option value="video">Video Post</option>
+                            <option value="link">Link Post</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="postContent">Content *</label>
+                        <textarea id="postContent" name="content" rows="6" required></textarea>
+                    </div>
+                    
+                    <div class="form-group" id="mediaGroup" style="display: none;">
+                        <label for="mediaFile">Upload Media</label>
+                        <input type="file" id="mediaFile" name="media" accept="image/*,video/*">
+                        <div class="file-preview" id="filePreview"></div>
+                    </div>
+                    
+                    <div class="form-group" id="linkGroup" style="display: none;">
+                        <label for="externalLink">External Link</label>
+                        <input type="url" id="externalLink" name="externalLink" placeholder="https://example.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="postTags">Tags (comma-separated)</label>
+                        <input type="text" id="postTags" name="tags" placeholder="javascript, tutorial, beginner">
+                        <div class="tag-suggestions" id="tagSuggestions"></div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelPostBtn">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="submitPostBtn">Create Post</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Authentication Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="authModalTitle">Login</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="auth-tabs">
+                    <button id="loginTab" class="auth-tab active">Login</button>
+                    <button id="registerTab" class="auth-tab">Register</button>
+                </div>
+                
+                <form id="authForm">
+                    <div class="form-group">
+                        <label for="authUsername">Username</label>
+                        <input type="text" id="authUsername" name="username" required>
+                    </div>
+                    
+                    <div class="form-group" id="emailGroup" style="display: none;">
+                        <label for="authEmail">Email</label>
+                        <input type="email" id="authEmail" name="email">
+                    </div>
+                    
+                    <div class="form-group" id="displayNameGroup" style="display: none;">
+                        <label for="authDisplayName">Display Name</label>
+                        <input type="text" id="authDisplayName" name="displayName">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="authPassword">Password</label>
+                        <input type="password" id="authPassword" name="password" required>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelAuthBtn">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="submitAuthBtn">Login</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Post Detail Modal -->
+    <div id="postDetailModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="postDetailTitle">Post Details</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="postDetailContent">
+                    <!-- Post details will be loaded here -->
+                </div>
+                
+                <div class="replies-section">
+                    <h4>Replies</h4>
+                    <div id="replyForm" class="reply-form" style="display: none;">
+                        <textarea id="replyContent" placeholder="Write your reply..." rows="3"></textarea>
+                        <div class="reply-actions">
+                            <button id="submitReplyBtn" class="btn btn-primary">Post Reply</button>
+                            <button id="cancelReplyBtn" class="btn btn-secondary">Cancel</button>
+                        </div>
+                    </div>
+                    <button id="addReplyBtn" class="btn btn-primary">Add Reply</button>
+                    
+                    <div id="repliesList" class="replies-list">
+                        <!-- Replies will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/posts.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
